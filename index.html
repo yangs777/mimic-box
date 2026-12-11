@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>미믹 상자 · 시끌벅적판</title>
+<meta name="description" content="폰 하나로 돌려 하는 2~4인 파티 게임. 보물일까, 미믹일까. 주인의 거래와 구경꾼 베팅.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap">
+<style>
+:root{--ink:#17191D;--gold:#D5A747;--red:#B64B40;--paper:#F2EEE4;--iron:#69717C;--card:#22252B}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font:16px/1.45 'Noto Sans KR',sans-serif;overscroll-behavior:none}
+#app{max-width:480px;margin:0 auto;min-height:100%;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+h1,h2,.bh{font-family:'Black Han Sans',sans-serif;font-weight:400;margin:0;line-height:1.05}
+h1{font-size:44px;color:var(--gold)}h2{font-size:26px}
+.sub{color:#B9B3A6;font-size:14px}
+button{font:inherit;border:0;border-radius:14px;min-height:50px;padding:12px 16px;cursor:pointer;font-weight:900;touch-action:manipulation}
+.pri{background:var(--gold);color:var(--ink);font-size:18px}.sec{background:var(--card);color:var(--paper)}
+.danger{background:var(--red);color:#fff}
+button:active{transform:scale(.97)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#B9B3A6}
+.wallets{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.w{background:var(--card);border-radius:12px;padding:8px 10px;font-size:13px;position:relative}
+.w b{display:block;font-size:14px}.w .c{font-family:'Black Han Sans';font-size:22px;color:var(--gold)}
+.w .r{position:absolute;right:8px;top:7px;font-size:11px;padding:1px 6px;border-radius:6px;background:#33363d}
+.w.me{outline:2px solid var(--gold)}
+.chests{display:flex;justify-content:center;gap:10px;padding:18px 0 6px}
+.ch{width:31%;max-width:120px;aspect-ratio:1/1;position:relative;cursor:pointer;transition:transform .2s}
+.ch svg{width:100%;height:100%;overflow:visible}
+.ch.pick{transform:translateY(-10px)}.ch.pick::after{content:'선택';position:absolute;left:50%;top:-16px;transform:translateX(-50%);font-size:12px;font-weight:900;color:var(--gold)}
+.ch.dead{opacity:.55}
+.ch .lid{transform-origin:20px 44px;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.ch.open .lid{transform:rotate(-38deg) translate(-4px,-6px)}
+.ch.shake{animation:sh .5s}
+@keyframes sh{20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+.ch .in{opacity:0;transition:opacity .2s .25s}.ch.open .in{opacity:1}
+.bite{animation:bite .5s}
+@keyframes bite{0%,100%{transform:scale(1)}40%{transform:scale(1.25)}}
+.panel{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.say{font-family:'Black Han Sans';font-size:22px;text-align:center}
+.say em{font-style:normal;color:var(--gold)}
+.cover{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,#2a2d34,#0d0e11);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:9;padding:24px;text-align:center}
+.cover .bh{font-size:34px;color:var(--gold)}
+.coin{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--ink);font-weight:900;align-items:center;justify-content:center;border:3px solid #98702B}
+.fly{position:fixed;z-index:20;pointer-events:none;transition:transform .7s cubic-bezier(.3,.7,.3,1),opacity .7s}
+.setup input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:0;background:#2E3137;color:var(--paper)}
+.pl{display:grid;grid-template-columns:1fr 118px;gap:8px;align-items:center}
+.seg{display:flex;background:#2E3137;border-radius:12px;padding:4px}.seg button{flex:1;white-space:nowrap;padding:8px 6px;min-height:40px;background:none;color:#B9B3A6;border-radius:9px;font-size:14px}.seg button.on{background:var(--gold);color:var(--ink)}
+.log{font-size:13px;color:#B9B3A6;max-height:120px;overflow:auto}
+.res{display:grid;gap:8px}.res div{display:flex;justify-content:space-between;background:#2E3137;border-radius:10px;padding:8px 12px}
+.plus{color:var(--gold);font-weight:900}.minus{color:#E2786B;font-weight:900}
+.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);font-family:'Black Han Sans';font-size:64px;color:var(--red);opacity:0;pointer-events:none;z-index:30;text-shadow:0 4px 0 #000;transition:all .25s}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.bar{height:12px;background:#2E3137;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+i.cf{position:fixed;top:40%;width:9px;height:14px;z-index:25;border-radius:2px;pointer-events:none;animation:cf 1.3s cubic-bezier(.2,.7,.4,1) forwards}@keyframes cf{to{transform:translate(var(--x),55vh) rotate(var(--r));opacity:0}}
+.tongue{transform-origin:40px 50px;animation:tg .6s .3s both}@keyframes tg{0%{transform:scaleY(0)}60%{transform:scaleY(1.3)}100%{transform:scaleY(1)}}
+small.note{color:#8a8478;font-size:12px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div id="app"></div><div class="toast" id="toast">앙!</div>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+const BOTS=[{n:'고집이',t:'stay'},{n:'여우',t:'fox'},{n:'까치',t:'greedy'}];
+let G=null,AC=null;
+// ---------- sound ----------
+function tone(f,d,type='square',v=.08,slide=0){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(slide,AC.currentTime+d);g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const sfx={tap:()=>tone(520,.06,'triangle',.06),creak:()=>tone(140,.35,'sawtooth',.05,90),
+ bite:()=>{tone(220,.12,'square',.12,80);setTimeout(()=>tone(160,.18,'square',.12,60),110);vib([120,60,120])},
+ gold:()=>{[880,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,.18,'triangle',.08),i*90));vib([30,40,30,40,30]);confetti()},
+ coin:()=>tone(1320,.08,'triangle',.06),drum:()=>{for(let i=0;i<8;i++)setTimeout(()=>tone(90+i*6,.07,'triangle',.08),i*70)}};
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function confetti(){for(let i=0;i<36;i++){const e=document.createElement('i');e.className='cf';e.style.left=(50+(Math.random()-.5)*20)+'vw';e.style.background=['#D5A747','#F2EEE4','#B64B40','#7FC8A9'][i%4];e.style.setProperty('--x',(Math.random()-.5)*90+'vw');e.style.setProperty('--r',Math.random()*720+'deg');document.body.appendChild(e);setTimeout(()=>e.remove(),1400)}}
+function toast(t,c){const e=$('#toast');e.textContent=t;e.style.color=c||'var(--red)';e.classList.add('on');setTimeout(()=>e.classList.remove('on'),650)}
+const one=f=>{let d=0;return(...a)=>{if(d)return;d=1;f(...a)}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---------- chest svg ----------
+function chest(i,content){
+ const inner=content==='gold'?'<circle cx="40" cy="44" r="12" fill="#D5A747" stroke="#98702B" stroke-width="2"/><path d="M40 36l2.4 5 5.4.6-4 3.7 1.1 5.3L40 48l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z" fill="#F2EEE4"/>'
+  :content==='mimic'?'<g class="bitey"><ellipse cx="40" cy="40" rx="8" ry="6.5" fill="#D5A747"/><circle cx="41" cy="40" r="3" fill="#17191D"/><path d="M26 50l4-4 4 4 4-4 4 4 4-4 4 4 4-4v6H26z" fill="#F2EEE4"/><path class="tongue" d="M36 52q4 12 8 0z" fill="#B64B40"/></g>':'';
+ return `<div class="ch" data-i="${i}"><svg viewBox="0 0 80 80">
+ <ellipse cx="40" cy="76" rx="30" ry="4" fill="#000" opacity=".35"/>
+ <rect x="10" y="44" width="60" height="30" rx="4" fill="#2B2E34"/><rect x="10" y="44" width="60" height="5" fill="#3A3E46"/>
+ <g class="in" transform="translate(0,-16)">${inner}</g>
+ <g class="lid"><path d="M10 44 Q10 22 40 22 Q70 22 70 44Z" fill="#33373F"/><path d="M14 40 Q16 27 40 27" stroke="#69717C" stroke-width="2" fill="none"/>
+ ${[18,30,50,62].map(x=>`<circle cx="${x}" cy="40" r="1.8" fill="#9aa1ab"/>`).join('')}</g>
+ <rect x="35" y="46" width="10" height="12" rx="2" fill="#D5A747"/><circle cx="40" cy="51" r="1.6" fill="#17191D"/>
+ <text x="40" y="70" text-anchor="middle" font-size="9" font-weight="900" fill="#9aa1ab">${i+1}</text></svg></div>`}
+// ---------- setup ----------
+function setup(){
+ const saved=(()=>{try{return JSON.parse(localStorage.getItem('mimic_names'))||null}catch(e){return null}})();
+ let n=3,ps=saved||[{n:'나',bot:0},{n:'친구',bot:0},{n:'고집이',bot:1},{n:'여우',bot:1}];
+ const draw=()=>{app.innerHTML=`<div style="padding-top:10px"><h1>미믹<br>상자</h1><p class="sub">보물일까, 이빨일까. 폰 하나를 돌려 가며 하는 2~4인 파티 게임.</p></div>
+ <div class="panel setup"><div class="top"><b style="color:var(--paper);font-size:15px">인원</b></div>
+ <div class="seg" id="np">${[2,3,4].map(k=>`<button class="${k==n?'on':''}" data-k="${k}">${k}명</button>`).join('')}</div>
+ ${ps.slice(0,n).map((p,i)=>`<div class="pl"><input data-i="${i}" value="${esc(p.n)}" maxlength="6" aria-label="플레이어 ${i+1} 이름"><div class="seg"><button data-b="${i}" class="${p.bot?'':'on'}">사람</button><button data-b="${i}" class="${p.bot?'on':''}">봇</button></div></div>`).join('')}
+ </div><button class="pri" id="go">게임 시작</button>
+ <details class="panel"><summary style="font-weight:900">규칙 30초</summary><div class="sub">① 주인이 상자 3개 중 하나에 보물을 숨긴다 ② 모험가가 상자를 고른다 ③ 주인이 남은 상자 중 미믹 하나를 열어 보인다 ④ 주인은 금화 0~2개로 "바꾸면/그대로면 줄게" 거래를 건다 ⑤ 구경꾼은 보물/미믹에 몰래 베팅 ⑥ 모험가가 최종 선택, 동시 공개.<br>보물 +3 · 미믹이면 주인에게 1 · 베팅 맞히면 +1, 틀리면 모험가에게 1. 모두 주인을 2번 하면 끝.</div></details>
+ <small class="note">미믹 상자 보드게임 체험판</small>`;
+ app.querySelectorAll('#np button').forEach(b=>b.onclick=()=>{n=+b.dataset.k;sfx.tap();draw()});
+ app.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=+b.dataset.b;ps[i].bot=b.textContent==='봇'?1:0;sfx.tap();draw()});
+ app.querySelectorAll('input').forEach(t=>t.oninput=()=>{ps[+t.dataset.i].n=t.value.trim()||('P'+(+t.dataset.i+1))});
+ $('#go').onclick=()=>{try{localStorage.setItem('mimic_names',JSON.stringify(ps))}catch(e){}start(ps.slice(0,n).map((p,i)=>({name:p.n||'P'+(i+1),bot:!!p.bot,coins:5,brain:p.bot?(BOTS.find(b=>b.n===p.n)||BOTS[i%3]).t:null})))}};
+ draw()}
+// ---------- game ----------
+function start(players){G={P:players,turn:0,total:players.length*2,stat:{sw:[0,0],st:[0,0]},log:[]};if(players.every(p=>p.bot))players[0].bot=false;round()}
+function round(){
+ if(G.turn>=G.total)return end();
+ const n=G.P.length,o=G.turn%n,a=(o+1)%n;
+ G.R={o,a,sp:G.P.map((_,i)=>i).filter(i=>i!==o&&i!==a),gold:-1,pick:-1,shown:-1,deal:null,bets:{},final:-1};
+ const R=G.R;
+ if(G.P[o].bot){R.gold=Math.floor(Math.random()*3);return choose()}
+ pass(o,'던전 주인',()=>hide())}
+function pass(i,role,next){
+ const p=G.P[i];if(p.bot)return next();
+ app.insertAdjacentHTML('beforeend',`<div class="cover" id="cv"><div class="sub">폰을 넘겨 주세요</div><div class="bh">${esc(p.name)}</div><div class="sub">${role}</div><button class="pri" style="width:220px" id="cvok">내가 받았어</button><small class="note">다른 사람은 화면을 보지 마세요</small></div>`);
+ $("#cvok").onclick=one(()=>{sfx.tap();$("#cv").remove();next()})}
+function frame(title,body,hint){const R=G.R;
+ app.innerHTML=`<div class="top"><span>${G.turn+1} / ${G.total} 판</span><span>주인 <b style="color:var(--paper)">${esc(G.P[R.o].name)}</b> · 모험가 <b style="color:var(--paper)">${esc(G.P[R.a].name)}</b></span></div>
+ <div class="wallets">${G.P.map((p,i)=>`<div class="w ${i===R.a?'me':''}" id="w${i}"><span class="r">${i===R.o?'주인':i===R.a?'모험가':'구경'}</span><b>${esc(p.name)}${p.bot?' 🤖':''}</b><span class="c">${p.coins}</span></div>`).join('')}</div>
+ <h2>${title}</h2><div class="chests">${[0,1,2].map(i=>chest(i,i===G.R.gold?'gold':'mimic')).join('')}</div>${body}${hint?`<small class="note">${hint}</small>`:''}`;
+ mark()}
+function mark(){const R=G.R;app.querySelectorAll('.ch').forEach(c=>{const i=+c.dataset.i;c.classList.toggle('pick',i===(R.final>=0?R.final:R.pick));if(i===R.shown){c.classList.add('open','dead')}})}
+function hide(){const R=G.R;R.gold=-1;
+ frame('보물을 숨기세요','<div class="panel"><div class="say">상자 하나를 탭하면 <em>보물</em>이 들어갑니다</div></div>','주인만 보는 화면');
+ const hc=one(c=>{R.gold=+c.dataset.i;sfx.coin();app.querySelectorAll('.ch').forEach(x=>x.classList.remove('open'));c.classList.add('open');
+  c.querySelector('.in').innerHTML=chest(0,'gold').match(/<g class="in"[^>]*>([\s\S]*?)<\/g>\s*<g class="lid">/)[1];
+  setTimeout(()=>{c.classList.remove('open');sfx.creak();setTimeout(()=>pass(R.a,'모험가',choose),450)},700)});app.querySelectorAll('.ch').forEach(c=>c.onclick=()=>hc(c))}
+function choose(){const R=G.R,A=G.P[R.a];
+ const go=one(i=>{R.pick=i;sfx.tap();reveal()});
+ if(A.bot){R.pick=Math.floor(Math.random()*3);return reveal()}
+ frame('상자 하나를 고르세요','<div class="panel"><div class="say">셋 중 하나만 <em>진짜</em>.</div></div>','아직 열지 않습니다');
+ app.querySelectorAll('.ch').forEach(c=>c.onclick=()=>go(+c.dataset.i))}
+function reveal(){const R=G.R;const cand=[0,1,2].filter(i=>i!==R.pick&&i!==R.gold);R.shown=cand[Math.floor(Math.random()*cand.length)];
+ frame('주인이 상자 하나를 엽니다…','<div class="panel"><div class="say">두구두구</div></div>');sfx.drum();
+ const c=app.querySelector(`.ch[data-i="${R.shown}"]`);c.classList.add('shake');
+ setTimeout(()=>{c.classList.add('open');sfx.bite();toast('앙!');setTimeout(()=>{G.P[R.o].bot?botDeal():pass(R.o,'주인: 거래를 걸 차례',deal)},900)},700)}
+function botDeal(){const R=G.R,k=Math.random()<.35?0:1+Math.floor(Math.random()*2);
+ const stayIsGold=R.pick===R.gold;R.deal=k?{amt:k,side:Math.random()<.75?(stayIsGold?'switch':'stay'):(stayIsGold?'stay':'switch')}:null;afterDeal()}
+function deal(){const R=G.R;let amt=1,side='stay';
+ const draw=()=>{frame('거래를 거세요',`<div class="panel"><div class="say">모험가 상자는 <em>${R.pick+1}번</em>${R.gold===R.pick?' (보물!)':''}</div>
+ <div class="seg" id="amt">${[0,1,2].map(k=>`<button class="${k===amt?'on':''}" data-k="${k}">금화 ${k}</button>`).join('')}</div>
+ ${amt?`<div class="seg" id="side"><button class="${side==='stay'?'on':''}" data-s="stay">그대로 두면 줄게</button><button class="${side==='switch'?'on':''}" data-s="switch">바꾸면 줄게</button></div>`:''}
+ <button class="pri" id="ok">${amt?'거래 제안':'거래 안 함'}</button></div>`,'거짓말·연기·한숨 모두 허용');
+ app.querySelectorAll('#amt button').forEach(b=>b.onclick=()=>{amt=+b.dataset.k;sfx.coin();draw()});
+ app.querySelectorAll('#side button').forEach(b=>b.onclick=()=>{side=b.dataset.s;sfx.tap();draw()});
+ $('#ok').onclick=one(()=>{R.deal=amt?{amt,side}:null;sfx.tap();afterDeal()})};
+ if(G.P[R.o].coins<1)amt=0;draw()}
+function afterDeal(){const R=G.R;let q=R.sp.slice();
+ const next=()=>{if(!q.length)return G.P[R.a].bot?botFinal():pass(R.a,'모험가: 최종 선택',final);const s=q.shift();
+  if(G.P[s].bot){R.bets[s]=G.P[s].brain==='fox'?(Math.random()<.6?'mimic':'gold'):(Math.random()<.5?'gold':'mimic');return next()}
+  pass(s,'구경꾼: 몰래 베팅',()=>{frame('몰래 베팅',`<div class="panel"><div class="say">모험가가 <em>마지막에 연 상자</em>에서 나올 것은?</div><div class="row"><button class="pri" data-v="gold">보물</button><button class="danger" data-v="mimic">미믹</button></div></div>`,'맞히면 +1, 틀리면 모험가에게 1');
+   const bv=one(v=>{R.bets[s]=v;sfx.coin();next()});app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>bv(b.dataset.v))})};
+ next()}
+function botFinal(){const R=G.R,A=G.P[R.a],other=[0,1,2].find(i=>i!==R.pick&&i!==R.shown);let sw;
+ if(R.deal&&(A.brain==='greedy'||Math.random()<.4))sw=R.deal.side==='switch';else sw=A.brain==='stay'?false:A.brain==='fox'?Math.random()<.8:Math.random()<.5;
+ R.took=!!(R.deal&&((R.deal.side==='switch')===sw));R.final=sw?other:R.pick;open()}
+function final(){const R=G.R,other=[0,1,2].find(i=>i!==R.pick&&i!==R.shown);
+ const d=R.deal?`<div class="say">주인 제안: <em>${R.deal.side==='switch'?'바꾸면':'그대로 두면'} 금화 ${R.deal.amt}</em></div>`:'<div class="say">주인은 거래를 걸지 않았다</div>';
+ frame('그대로? 바꿔?',`<div class="panel">${d}<div class="row"><button class="sec" id="st">그대로 ${R.pick+1}번</button><button class="pri" id="sw">${other+1}번으로 바꿈</button></div></div>`,'');
+ const pickIt=one(sw=>{R.final=sw?other:R.pick;R.took=!!(R.deal&&((R.deal.side==='switch')===sw));sfx.tap();open()});
+ $('#st').onclick=()=>pickIt(false);$('#sw').onclick=()=>pickIt(true)}
+function open(){const R=G.R,P=G.P,win=R.final===R.gold,sw=R.final!==R.pick;
+ const lines=[];const add=(i,v,why)=>{P[i].coins+=v;lines.push([i,v,why])};
+ if(R.took){const k=Math.min(R.deal.amt,P[R.o].coins);add(R.o,-k,'거래');add(R.a,k,'거래')}
+ if(win)add(R.a,3,'보물');else{const k=Math.min(1,P[R.a].coins);add(R.a,-k,'미믹');add(R.o,k,'미믹')}
+ for(const s in R.bets){const ok=(R.bets[s]==='gold')===win;if(ok)add(+s,1,'베팅 적중');else{const k=Math.min(1,P[s].coins);add(+s,-k,'베팅 실패');add(R.a,k,'베팅')}}
+ G.stat[sw?'sw':'st'][0]++;if(win)G.stat[sw?'sw':'st'][1]++;
+ frame('열어라!',`<div class="panel" id="rp"><div class="say">${esc(P[R.a].name)}: ${sw?'바꿨다':'그대로'}${R.took?' (거래 수락)':''}</div></div>`);
+ const c=app.querySelector(`.ch[data-i="${R.final}"]`);c.classList.add('shake');sfx.drum();
+ setTimeout(()=>{c.classList.add('open');if(win){sfx.gold();toast('보물!','var(--gold)')}else{sfx.bite();toast('앙!')}
+  app.querySelectorAll('.ch').forEach(x=>x.classList.add('open'));
+  const bt=Object.entries(R.bets).map(([i,v])=>`<div><span>${esc(P[i].name)} 베팅</span><span>${v==='gold'?'🪙 보물':'👹 미믹'} ${(v==='gold')===win?'⭕':'❌'}</span></div>`).join('');const sum={};lines.forEach(([i,v])=>sum[i]=(sum[i]||0)+v);
+  $('#rp').insertAdjacentHTML('beforeend',`<div class="res">${bt}${Object.entries(sum).filter(([,v])=>v).map(([i,v])=>`<div><span>${esc(P[i].name)}</span><span class="${v>0?'plus':'minus'}">${v>0?'+':''}${v}</span></div>`).join('')}</div><button class="pri" id="nx">${G.turn+1>=G.total?'결과 보기':'다음 판'}</button>`);
+  Object.keys(sum).forEach(i=>{const w=$('#w'+i);if(w){w.querySelector('.c').textContent=P[i].coins;w.classList.add('bite')}});
+  $('#nx').onclick=one(()=>{sfx.tap();G.turn++;round()})},800)}
+function end(){const P=G.P.slice().sort((a,b)=>b.coins-a.coins),s=G.stat;const pc=a=>a[0]?Math.round(a[1]/a[0]*100):0;
+ sfx.gold();app.innerHTML=`<h1>${esc(P[0].name)} 승리</h1><div class="panel res">${P.map((p,i)=>`<div><span>${i+1}. ${esc(p.name)}</span><span class="plus">${p.coins}</span></div>`).join('')}</div>
+ <div class="panel"><b>이번 게임 기록</b><div class="sub">바꿈 ${s.sw[1]}/${s.sw[0]} (${pc(s.sw)}%)</div><div class="bar"><i style="width:${pc(s.sw)}%"></i></div><div class="sub">그대로 ${s.st[1]}/${s.st[0]} (${pc(s.st)}%)</div><div class="bar"><i style="width:${pc(s.st)}%"></i></div><div class="sub" style="margin-top:6px">비밀: 주인이 반드시 미믹을 열기 때문에, 바꾸면 3번 중 2번 이긴다.</div></div>
+ <button class="pri" id="re">한 판 더</button>`;$('#re').onclick=setup}
+setup();
+}
+</script></body></html>
