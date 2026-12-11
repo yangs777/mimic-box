@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>미믹 상자 · 시끌벅적판</title>
+<title>바꿔 말아 · 바꾸면 이기는 몬티홀 파티게임</title>
+<meta property="og:title" content="바꿔 말아 — 바꾸면 이기는 몬티홀 파티게임">
+<meta property="og:description" content="셋 중 하나만 보물. 미믹 하나가 열린 뒤, 바꿀까 말까? 폰 하나로 2~4인, 혼자 봇이랑도.">
 <meta name="description" content="폰 하나로 돌려 하는 2~4인 파티 게임. 보물일까, 미믹일까. 주인의 거래와 구경꾼 베팅.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap">
 <style>
@@ -88,14 +90,14 @@ function chest(i,content){
 function setup(){
  const saved=(()=>{try{return JSON.parse(localStorage.getItem('mimic_names'))||null}catch(e){return null}})();
  let md=(()=>{try{return +localStorage.getItem('mimic_mode')||1}catch(e){return 1}})(),n=3,ps=saved||[{n:'나',bot:0},{n:'친구',bot:0},{n:'고집이',bot:1},{n:'여우',bot:1}];
- const draw=()=>{app.innerHTML=`<div style="padding-top:10px"><h1>미믹<br>상자</h1><p class="sub">보물일까, 이빨일까. 폰 하나를 돌려 가며 하는 2~4인 파티 게임.</p></div>
+ const draw=()=>{app.innerHTML=`<div style="padding-top:10px"><h1>바꿔<br>말아</h1><p class="sub" style="margin:0 0 6px">바꾸면 이기는 몬티홀 파티게임</p><p class="sub">보물일까, 이빨일까. 폰 하나를 돌려 가며 하는 2~4인 파티 게임.</p></div>
  <div class="row"><button class="pri" id="tut">룰 배우기 (1인 튜토리얼)</button></div><button class="sec" id="solo">혼자 봇이랑 하기</button>
  <div class="panel setup"><div class="top"><b style="color:var(--paper);font-size:15px">인원</b></div>
  <div class="top"><b style="color:var(--paper);font-size:15px">난이도</b></div><div class="seg" id="md">${[[1,'기본'],[2,'심리전'],[3,'시끌벅적']].map(([k,t])=>`<button class="${k==md?'on':''}" data-k="${k}">${t}</button>`).join('')}</div><div class="sub" style="font-size:13px">${['','보물 +3 · 미믹이면 주인에게 1 · 모두 주인 한 번씩','기본 + 주인의 거래(금화 0~2, 한 번)','심리전 + 구경꾼 몰래 베팅 1~3 + 금화 0·10 즉시 종료 + 최후의 대결'][md]}</div><div class="top"><b style="color:var(--paper);font-size:15px">인원</b></div><div class="seg" id="np">${[2,3,4].map(k=>`<button class="${k==n?'on':''}" data-k="${k}">${k}명</button>`).join('')}</div>
  ${ps.slice(0,n).map((p,i)=>`<div class="pl"><input data-i="${i}" value="${esc(p.n)}" maxlength="6" aria-label="플레이어 ${i+1} 이름"><div class="seg"><button data-b="${i}" class="${p.bot?'':'on'}">사람</button><button data-b="${i}" class="${p.bot?'on':''}">봇</button></div></div>`).join('')}
  </div><button class="pri" id="go">게임 시작</button>
  <details class="panel"><summary style="font-weight:900">규칙 30초</summary><div class="sub"><b>기본</b> 금화 5개. 주인이 보물을 숨기고, 모험가가 고르면, 주인이 남은 상자 중 미믹 하나를 열어 보인다. 모험가는 그대로/바꿈. 보물 +3, 미믹이면 주인에게 1. 모두 주인을 한 번씩 하면 끝.<br><b>심리전</b> 미믹 공개 뒤 주인은 금화 0~2개로 "바꾸면/그대로면 줄게"를 한 번 제안. 따르면 약속한 금화를 받는다.<br><b>시끌벅적</b> 구경꾼은 보물/미믹에 금화 1~3개를 몰래 건다. 맞히면 건 만큼 은행에서, 틀리면 은행에 낸다. 시작 4개, 판 정산 뒤 누가 10개 이상이나 0개면 즉시 끝. 아무도 안 닿으면 2바퀴 뒤 끝. 1등 동점은 최후의 대결.</div></details>
- <small class="note">미믹 상자 보드게임 체험판</small>`;
+ <small class="note">바꿔 말아 보드게임 체험판</small>`;
  app.querySelectorAll('#md button').forEach(b=>b.onclick=()=>{md=+b.dataset.k;sfx.tap();draw()});app.querySelectorAll('#np button').forEach(b=>b.onclick=()=>{n=+b.dataset.k;sfx.tap();draw()});
  app.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=+b.dataset.b;ps[i].bot=b.textContent==='봇'?1:0;sfx.tap();draw()});
  app.querySelectorAll('input').forEach(t=>t.oninput=()=>{ps[+t.dataset.i].n=t.value.trim()||('P'+(+t.dataset.i+1))});
@@ -197,12 +199,12 @@ function tut(){try{localStorage.setItem('mimic_tut','1')}catch(e){}
  const tap=f=>app.querySelectorAll('.ch').forEach(c=>c.onclick=()=>{sfx.tap();f(+c.dataset.i,c)});
  const go=(s)=>{T.step=s;S[s]()};
  const S=[
- ()=>scr('미믹 상자','상자 3개 중 <em>하나만 보물</em>.<br>나머지 둘은 <em>미믹</em>(이빨 상자)!',box(['gold','mimic','mimic']),[['다음',()=>go(1)]]),
+ ()=>scr('바꿔 말아','상자 3개 중 <em>하나만 보물</em>.<br>나머지 둘은 <em>미믹</em>(이빨 상자)!',box(['gold','mimic','mimic']),[['다음',()=>go(1)]]),
  ()=>{scr('① 주인이 숨긴다','당신은 지금 <em>던전 주인</em>.<br>보물을 숨길 상자를 눌러요.',box(['','','']));tap(i=>{T.g=i;app.querySelectorAll('.ch').forEach(c=>c.classList.toggle('pick',+c.dataset.i===i));setTimeout(()=>scr('① 주인이 숨긴다',`좋아요, <em>${i+1}번</em>에 보물.<br>주인은 어디에 숨겼는지 <em>혼자만</em> 알아요.`,'',[['다음',()=>go(2)]]),500)})},
  ()=>{T.g=Math.floor(Math.random()*3);scr('② 모험가가 고른다','이제 역할을 바꿔 당신이 <em>모험가</em>.<br>봇 주인 "여우"가 보물을 숨겼어요. 하나 골라요.',box(['','','']));tap(i=>{T.p=i;go(3)})},
  ()=>{const c=[0,1,2].filter(i=>i!==T.p&&i!==T.g);T.s=c[Math.floor(Math.random()*c.length)];scr('③ 미믹 공개',`주인은 답을 알아요. 남은 상자 중 <em>미믹 하나(${T.s+1}번)</em>를 열어 보여 줘요.`,box([0,1,2].map(i=>i===T.s?'mimic':'')),[['다음',()=>go(4)]]);const e=app.querySelectorAll('.ch');e[T.p].classList.add('pick');setTimeout(()=>{e[T.s].classList.add('open','dead');sfx.chomp&&sfx.chomp()},300)},
  ()=>{const o=[0,1,2].find(i=>i!==T.p&&i!==T.s);T.o=o;scr('④ 그대로? 바꿔?',`처음 고른 <em>${T.p+1}번</em>을 지킬까, <em>${o+1}번</em>으로 바꿀까?<br><span style="font-size:15px;color:#b9b3a6">작은 비밀: 바꾸면 이길 확률 2/3</span>`,'',[[`바꾸기 ${o+1}번`,()=>{T.f=o;go(5)}],[`그대로 ${T.p+1}번`,()=>{T.f=T.p;go(5)}]])},
- ()=>{const win=T.f===T.g;T.coins+=win?3:-1;scr('⑤ 열어서 정산',win?'보물! <em>은행에서 금화 +3</em>':'앙! 미믹에게 물렸어요.<br><em>금화 1개를 주인에게</em> 줘요.',box([0,1,2].map(i=>i===T.g?'gold':'mimic')),[['다음',()=>go(6)]]);const e=app.querySelectorAll('.ch');e[T.f].classList.add('pick');setTimeout(()=>{e.forEach(c=>c.classList.add('open'));win?(confetti(),sfx.win&&sfx.win()):(toast('앙!'),vib(200))},300)},
+ ()=>{const win=T.f===T.g;T.coins+=win?3:-1;scr('⑤ 열어서 정산',win?'보물! <em>은행에서 금화 +3</em>':'미믹에게 물렸어요.<br><em>금화 1개를 주인에게</em> 줘요.',box([0,1,2].map(i=>i===T.g?'gold':'mimic')),[['다음',()=>go(6)]]);const e=app.querySelectorAll('.ch');e[T.f].classList.add('pick');setTimeout(()=>{e.forEach(c=>c.classList.add('open'));win?(confetti(),sfx.win&&sfx.win()):(toast('앙!'),vib(200))},300)},
  ()=>scr('⑥ 끝과 승리','주인 역할을 <em>모두 한 번씩</em> 하면 끝.<br>금화가 가장 많은 사람이 승리!<br>여기까지가 <em>기본 규칙</em>이에요.','',[['추가 규칙도 보기',()=>go(7)],['바로 게임',()=>go(8)]]),
  ()=>scr('심리전 ★★','미믹 공개 뒤 주인이 한 번 제안해요.<br><em>"바꾸면 금화 1개 줄게"</em><br>따르면 약속한 금화를 받아요. 주인은 왜 그런 말을 할까?','<div class="panel"><div class="say" style="font-size:17px">시끌벅적 ★★★<br><span style="font-family:inherit;font-size:15px;font-weight:400">구경꾼은 보물/미믹에 금화 1~3개를 몰래 걸어요. 시작 금화 4개, 누가 0개나 10개가 되면 바로 끝!</span></div></div>',[['다음',()=>go(8)]]),
  ()=>scr('준비 완료!','이제 규칙을 알아요.<br>봇이랑 한 판 해 보고, 친구들에게 알려 주세요.','',[['봇이랑 혼자 하기',solo],['메뉴로',setup]])];
