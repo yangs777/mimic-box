@@ -87,23 +87,24 @@ function chest(i,content){
 // ---------- setup ----------
 function setup(){
  const saved=(()=>{try{return JSON.parse(localStorage.getItem('mimic_names'))||null}catch(e){return null}})();
- let n=3,ps=saved||[{n:'나',bot:0},{n:'친구',bot:0},{n:'고집이',bot:1},{n:'여우',bot:1}];
+ let md=(()=>{try{return +localStorage.getItem('mimic_mode')||1}catch(e){return 1}})(),n=3,ps=saved||[{n:'나',bot:0},{n:'친구',bot:0},{n:'고집이',bot:1},{n:'여우',bot:1}];
  const draw=()=>{app.innerHTML=`<div style="padding-top:10px"><h1>미믹<br>상자</h1><p class="sub">보물일까, 이빨일까. 폰 하나를 돌려 가며 하는 2~4인 파티 게임.</p></div>
  <div class="panel setup"><div class="top"><b style="color:var(--paper);font-size:15px">인원</b></div>
- <div class="seg" id="np">${[2,3,4].map(k=>`<button class="${k==n?'on':''}" data-k="${k}">${k}명</button>`).join('')}</div>
+ <div class="top"><b style="color:var(--paper);font-size:15px">난이도</b></div><div class="seg" id="md">${[[1,'기본'],[2,'심리전'],[3,'시끌벅적']].map(([k,t])=>`<button class="${k==md?'on':''}" data-k="${k}">${t}</button>`).join('')}</div><div class="sub" style="font-size:13px">${['','보물 +3 · 미믹이면 주인에게 1 · 모두 주인 한 번씩','기본 + 주인의 거래(금화 0~2, 한 번)','심리전 + 구경꾼 몰래 베팅 1~3 + 금화 0·10 즉시 종료 + 최후의 대결'][md]}</div><div class="top"><b style="color:var(--paper);font-size:15px">인원</b></div><div class="seg" id="np">${[2,3,4].map(k=>`<button class="${k==n?'on':''}" data-k="${k}">${k}명</button>`).join('')}</div>
  ${ps.slice(0,n).map((p,i)=>`<div class="pl"><input data-i="${i}" value="${esc(p.n)}" maxlength="6" aria-label="플레이어 ${i+1} 이름"><div class="seg"><button data-b="${i}" class="${p.bot?'':'on'}">사람</button><button data-b="${i}" class="${p.bot?'on':''}">봇</button></div></div>`).join('')}
  </div><button class="pri" id="go">게임 시작</button>
- <details class="panel"><summary style="font-weight:900">규칙 30초</summary><div class="sub">① 주인이 상자 3개 중 하나에 보물을 숨긴다 ② 모험가가 상자를 고른다 ③ 주인이 남은 상자 중 미믹 하나를 열어 보인다 ④ 주인은 금화 0~2개로 "바꾸면/그대로면 줄게" 거래를 건다 ⑤ 구경꾼은 보물/미믹에 몰래 베팅 ⑥ 모험가가 최종 선택, 동시 공개.<br>보물 +3 · 미믹이면 주인에게 1 · 베팅 맞히면 +1, 틀리면 모험가에게 1. 모두 주인을 2번 하면 끝.</div></details>
+ <details class="panel"><summary style="font-weight:900">규칙 30초</summary><div class="sub"><b>기본</b> 금화 5개. 주인이 보물을 숨기고, 모험가가 고르면, 주인이 남은 상자 중 미믹 하나를 열어 보인다. 모험가는 그대로/바꿈. 보물 +3, 미믹이면 주인에게 1. 모두 주인을 한 번씩 하면 끝.<br><b>심리전</b> 미믹 공개 뒤 주인은 금화 0~2개로 "바꾸면/그대로면 줄게"를 한 번 제안. 따르면 약속한 금화를 받는다.<br><b>시끌벅적</b> 구경꾼은 보물/미믹에 금화 1~3개를 몰래 건다. 맞히면 건 만큼 은행에서, 틀리면 은행에 낸다. 시작 4개, 판 정산 뒤 누가 10개 이상이나 0개면 즉시 끝. 아무도 안 닿으면 2바퀴 뒤 끝. 1등 동점은 최후의 대결.</div></details>
  <small class="note">미믹 상자 보드게임 체험판</small>`;
- app.querySelectorAll('#np button').forEach(b=>b.onclick=()=>{n=+b.dataset.k;sfx.tap();draw()});
+ app.querySelectorAll('#md button').forEach(b=>b.onclick=()=>{md=+b.dataset.k;sfx.tap();draw()});app.querySelectorAll('#np button').forEach(b=>b.onclick=()=>{n=+b.dataset.k;sfx.tap();draw()});
  app.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=+b.dataset.b;ps[i].bot=b.textContent==='봇'?1:0;sfx.tap();draw()});
  app.querySelectorAll('input').forEach(t=>t.oninput=()=>{ps[+t.dataset.i].n=t.value.trim()||('P'+(+t.dataset.i+1))});
- $('#go').onclick=()=>{try{localStorage.setItem('mimic_names',JSON.stringify(ps))}catch(e){}start(ps.slice(0,n).map((p,i)=>({name:p.n||'P'+(i+1),bot:!!p.bot,coins:5,brain:p.bot?(BOTS.find(b=>b.n===p.n)||BOTS[i%3]).t:null})))}};
+ $('#go').onclick=()=>{try{localStorage.setItem('mimic_names',JSON.stringify(ps));localStorage.setItem('mimic_mode',md)}catch(e){}start(md,ps.slice(0,n).map((p,i)=>({name:p.n||'P'+(i+1),bot:!!p.bot,coins:md===3?4:5,brain:p.bot?(BOTS.find(b=>b.n===p.n)||BOTS[i%3]).t:null})))}};
  draw()}
 // ---------- game ----------
-function start(players){G={P:players,turn:0,total:players.length*2,stat:{sw:[0,0],st:[0,0]},log:[]};if(players.every(p=>p.bot))players[0].bot=false;round()}
+function start(md,players){G={md,P:players,turn:0,total:players.length*(md===3?2:1),sd:null,stat:{sw:[0,0],st:[0,0]},log:[]};if(players.every(p=>p.bot))players[0].bot=false;round()}
 function round(){
- if(G.turn>=G.total)return end();
+ if(G.sd){if(!G.sd.q.length)return sdEnd();const a=G.sd.q.shift();G.R={o:-1,a,sp:[],gold:Math.floor(Math.random()*3),pick:-1,shown:-1,deal:null,bets:{},final:-1};return pass(a,'최후의 대결',choose)}
+ if(G.turn>=G.total||(G.md===3&&G.P.some(p=>p.coins>=10||p.coins<=0)))return end();
  const n=G.P.length,o=G.turn%n,a=(o+1)%n;
  G.R={o,a,sp:G.P.map((_,i)=>i).filter(i=>i!==o&&i!==a),gold:-1,pick:-1,shown:-1,deal:null,bets:{},final:-1};
  const R=G.R;
@@ -114,7 +115,7 @@ function pass(i,role,next){
  app.insertAdjacentHTML('beforeend',`<div class="cover" id="cv"><div class="sub">폰을 넘겨 주세요</div><div class="bh">${esc(p.name)}</div><div class="sub">${role}</div><button class="pri" style="width:220px" id="cvok">내가 받았어</button><small class="note">다른 사람은 화면을 보지 마세요</small></div>`);
  $("#cvok").onclick=one(()=>{sfx.tap();$("#cv").remove();next()})}
 function frame(title,body,hint){const R=G.R;
- app.innerHTML=`<div class="top"><span>${G.turn+1} / ${G.total} 판</span><span>주인 <b style="color:var(--paper)">${esc(G.P[R.o].name)}</b> · 모험가 <b style="color:var(--paper)">${esc(G.P[R.a].name)}</b></span></div>
+ app.innerHTML=`<div class="top"><span>${G.sd?'최후의 대결':`${G.turn+1} / ${G.total} 판`}</span><span>주인 <b style="color:var(--paper)">${R.o<0?'던전':esc(G.P[R.o].name)}</b> · 모험가 <b style="color:var(--paper)">${esc(G.P[R.a].name)}</b></span></div>
  <div class="wallets">${G.P.map((p,i)=>`<div class="w ${i===R.a?'me':''}" id="w${i}"><span class="r">${i===R.o?'주인':i===R.a?'모험가':'구경'}</span><b>${esc(p.name)}${p.bot?' 🤖':''}</b><span class="c">${p.coins}</span></div>`).join('')}</div>
  <h2>${title}</h2><div class="chests">${[0,1,2].map(i=>chest(i,i===G.R.gold?'gold':'mimic')).join('')}</div>${body}${hint?`<small class="note">${hint}</small>`:''}`;
  mark()}
@@ -132,7 +133,7 @@ function choose(){const R=G.R,A=G.P[R.a];
 function reveal(){const R=G.R;const cand=[0,1,2].filter(i=>i!==R.pick&&i!==R.gold);R.shown=cand[Math.floor(Math.random()*cand.length)];
  frame('주인이 상자 하나를 엽니다…','<div class="panel"><div class="say">두구두구</div></div>');sfx.drum();
  const c=app.querySelector(`.ch[data-i="${R.shown}"]`);c.classList.add('shake');
- setTimeout(()=>{c.classList.add('open');sfx.bite();toast('앙!');setTimeout(()=>{G.P[R.o].bot?botDeal():pass(R.o,'주인: 거래를 걸 차례',deal)},900)},700)}
+ setTimeout(()=>{c.classList.add('open');sfx.bite();toast('앙!');setTimeout(()=>{(G.md<2||R.o<0)?afterDeal():G.P[R.o].bot?botDeal():pass(R.o,'주인: 거래를 걸 차례',deal)},900)},700)}
 function botDeal(){const R=G.R,k=Math.random()<.35?0:1+Math.floor(Math.random()*2);
  const stayIsGold=R.pick===R.gold;R.deal=k?{amt:k,side:Math.random()<.75?(stayIsGold?'switch':'stay'):(stayIsGold?'stay':'switch')}:null;afterDeal()}
 function deal(){const R=G.R;let amt=1,side='stay';
@@ -144,11 +145,12 @@ function deal(){const R=G.R;let amt=1,side='stay';
  app.querySelectorAll('#side button').forEach(b=>b.onclick=()=>{side=b.dataset.s;sfx.tap();draw()});
  $('#ok').onclick=one(()=>{R.deal=amt?{amt,side}:null;sfx.tap();afterDeal()})};
  if(G.P[R.o].coins<1)amt=0;draw()}
-function afterDeal(){const R=G.R;let q=R.sp.slice();
+function afterDeal(){const R=G.R;let q=G.md===3?R.sp.filter(i=>G.P[i].coins>0):[];
  const next=()=>{if(!q.length)return G.P[R.a].bot?botFinal():pass(R.a,'모험가: 최종 선택',final);const s=q.shift();
-  if(G.P[s].bot){R.bets[s]=G.P[s].brain==='fox'?(Math.random()<.6?'mimic':'gold'):(Math.random()<.5?'gold':'mimic');return next()}
-  pass(s,'구경꾼: 몰래 베팅',()=>{frame('몰래 베팅',`<div class="panel"><div class="say">모험가가 <em>마지막에 연 상자</em>에서 나올 것은?</div><div class="row"><button class="pri" data-v="gold">보물</button><button class="danger" data-v="mimic">미믹</button></div></div>`,'맞히면 +1, 틀리면 모험가에게 1');
-   const bv=one(v=>{R.bets[s]=v;sfx.coin();next()});app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>bv(b.dataset.v))})};
+  if(G.P[s].bot){R.bets[s]={v:G.P[s].brain==='fox'?(Math.random()<.6?'mimic':'gold'):(Math.random()<.5?'gold':'mimic'),n:Math.min(G.P[s].coins,1+Math.floor(Math.random()*3))};return next()}
+  pass(s,'구경꾼: 몰래 베팅',()=>{frame('몰래 베팅',`<div class="panel"><div class="say">모험가가 <em>마지막에 연 상자</em>에서 나올 것은?</div><div class="seg" id="bn">${[1,2,3].filter(k=>k<=G.P[s].coins).map(k=>`<button class="${k===1?'on':''}" data-k="${k}">금화 ${k}</button>`).join('')}</div><div class="row"><button class="pri" data-v="gold">보물</button><button class="danger" data-v="mimic">미믹</button></div></div>`,'맞히면 건 만큼 은행에서, 틀리면 은행에 냄');
+   let bn=1;app.querySelectorAll('#bn button').forEach(b=>b.onclick=()=>{bn=+b.dataset.k;sfx.coin();app.querySelectorAll('#bn button').forEach(x=>x.classList.toggle('on',x===b))});
+   const bv=one(v=>{R.bets[s]={v,n:bn};sfx.coin();next()});app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>bv(b.dataset.v))})};
  next()}
 function botFinal(){const R=G.R,A=G.P[R.a],other=[0,1,2].find(i=>i!==R.pick&&i!==R.shown);let sw;
  if(R.deal&&(A.brain==='greedy'||Math.random()<.4))sw=R.deal.side==='switch';else sw=A.brain==='stay'?false:A.brain==='fox'?Math.random()<.8:Math.random()<.5;
@@ -161,18 +163,25 @@ function final(){const R=G.R,other=[0,1,2].find(i=>i!==R.pick&&i!==R.shown);
 function open(){const R=G.R,P=G.P,win=R.final===R.gold,sw=R.final!==R.pick;
  const lines=[];const add=(i,v,why)=>{P[i].coins+=v;lines.push([i,v,why])};
  if(R.took){const k=Math.min(R.deal.amt,P[R.o].coins);add(R.o,-k,'거래');add(R.a,k,'거래')}
- if(win)add(R.a,3,'보물');else{const k=Math.min(1,P[R.a].coins);add(R.a,-k,'미믹');add(R.o,k,'미믹')}
- for(const s in R.bets){const ok=(R.bets[s]==='gold')===win;if(ok)add(+s,1,'베팅 적중');else{const k=Math.min(1,P[s].coins);add(+s,-k,'베팅 실패');add(R.a,k,'베팅')}}
+ if(win)add(R.a,3,'보물');else{const k=Math.min(1,P[R.a].coins);if(R.o>=0){add(R.a,-k,'미믹');add(R.o,k,'미믹')}}
+ for(const s in R.bets){const b=R.bets[s],ok=(b.v==='gold')===win;add(+s,ok?b.n:-Math.min(b.n,P[s].coins),ok?'베팅 적중':'베팅 실패')}
+ if(G.sd&&win)G.sd.win.push(R.a);
  G.stat[sw?'sw':'st'][0]++;if(win)G.stat[sw?'sw':'st'][1]++;
  frame('열어라!',`<div class="panel" id="rp"><div class="say">${esc(P[R.a].name)}: ${sw?'바꿨다':'그대로'}${R.took?' (거래 수락)':''}</div></div>`);
  const c=app.querySelector(`.ch[data-i="${R.final}"]`);c.classList.add('shake');sfx.drum();
  setTimeout(()=>{c.classList.add('open');if(win){sfx.gold();toast('보물!','var(--gold)')}else{sfx.bite();toast('앙!')}
   app.querySelectorAll('.ch').forEach(x=>x.classList.add('open'));
-  const bt=Object.entries(R.bets).map(([i,v])=>`<div><span>${esc(P[i].name)} 베팅</span><span>${v==='gold'?'🪙 보물':'👹 미믹'} ${(v==='gold')===win?'⭕':'❌'}</span></div>`).join('');const sum={};lines.forEach(([i,v])=>sum[i]=(sum[i]||0)+v);
-  $('#rp').insertAdjacentHTML('beforeend',`<div class="res">${bt}${Object.entries(sum).filter(([,v])=>v).map(([i,v])=>`<div><span>${esc(P[i].name)}</span><span class="${v>0?'plus':'minus'}">${v>0?'+':''}${v}</span></div>`).join('')}</div><button class="pri" id="nx">${G.turn+1>=G.total?'결과 보기':'다음 판'}</button>`);
+  const bt=Object.entries(R.bets).map(([i,v])=>`<div><span>${esc(P[i].name)} 베팅 ${v.n}</span><span>${v.v==='gold'?'🪙 보물':'👹 미믹'} ${(v.v==='gold')===win?'⭕':'❌'}</span></div>`).join('');const sum={};lines.forEach(([i,v])=>sum[i]=(sum[i]||0)+v);
+  $('#rp').insertAdjacentHTML('beforeend',`<div class="res">${bt}${Object.entries(sum).filter(([,v])=>v).map(([i,v])=>`<div><span>${esc(P[i].name)}</span><span class="${v>0?'plus':'minus'}">${v>0?'+':''}${v}</span></div>`).join('')}</div><button class="pri" id="nx">${G.sd?'다음':(G.turn+1>=G.total||(G.md===3&&P.some(p=>p.coins>=10||p.coins<=0)))?'결과 보기':'다음 판'}</button>`);
   Object.keys(sum).forEach(i=>{const w=$('#w'+i);if(w){w.querySelector('.c').textContent=P[i].coins;w.classList.add('bite')}});
-  $('#nx').onclick=one(()=>{sfx.tap();G.turn++;round()})},800)}
-function end(){const P=G.P.slice().sort((a,b)=>b.coins-a.coins),s=G.stat;const pc=a=>a[0]?Math.round(a[1]/a[0]*100):0;
+  $('#nx').onclick=one(()=>{sfx.tap();if(!G.sd)G.turn++;round()})},800)}
+function rank(){return G.P.map((p,i)=>i).sort((a,b)=>{const A=G.P[a],B=G.P[b];if(G.md===3){if((A.coins<=0)!==(B.coins<=0))return A.coins<=0?1:-1}return B.coins-A.coins})}
+function end(){const r=rank(),top=r.filter(i=>G.P[i].coins===G.P[r[0]].coins&&G.P[i].coins>0);
+ if(G.md===3&&top.length>1&&!G.done){G.sd={all:top,q:top.slice(),win:[]};app.innerHTML=`<h1>최후의 대결</h1><div class="panel"><div class="say">${top.map(i=>esc(G.P[i].name)).join(' vs ')}</div><div class="sub">거래·베팅 없이 한 번씩 모험가. 보물을 찾은 사람이 1등. 같으면 다시.</div></div><button class="pri" id="sdgo">시작</button>`;$('#sdgo').onclick=one(()=>{sfx.drum();round()});return}
+ showEnd(r)}
+function sdEnd(){const w=G.sd.win;if(w.length===1){const r=rank().filter(i=>i!==w[0]);G.sd=null;G.done=1;return showEnd([w[0],...r])}
+ const t=w.length?w:G.sd.all;G.sd={all:t,q:t.slice(),win:[]};toast('다시!','var(--gold)');setTimeout(round,700)}
+function showEnd(r){const P=r.map(i=>G.P[i]),s=G.stat;const pc=a=>a[0]?Math.round(a[1]/a[0]*100):0;
  sfx.gold();app.innerHTML=`<h1>${esc(P[0].name)} 승리</h1><div class="panel res">${P.map((p,i)=>`<div><span>${i+1}. ${esc(p.name)}</span><span class="plus">${p.coins}</span></div>`).join('')}</div>
  <div class="panel"><b>이번 게임 기록</b><div class="sub">바꿈 ${s.sw[1]}/${s.sw[0]} (${pc(s.sw)}%)</div><div class="bar"><i style="width:${pc(s.sw)}%"></i></div><div class="sub">그대로 ${s.st[1]}/${s.st[0]} (${pc(s.st)}%)</div><div class="bar"><i style="width:${pc(s.st)}%"></i></div><div class="sub" style="margin-top:6px">비밀: 주인이 반드시 미믹을 열기 때문에, 바꾸면 3번 중 2번 이긴다.</div></div>
  <button class="pri" id="re">한 판 더</button>`;$('#re').onclick=setup}
