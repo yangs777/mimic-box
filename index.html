@@ -96,12 +96,12 @@ function setup(){
  <div class="top"><b style="color:var(--paper);font-size:15px">난이도</b></div><div class="seg" id="md">${[[1,'가족'],[2,'어른']].map(([k,t])=>`<button class="${k==md?'on':''}" data-k="${k}">${t}</button>`).join('')}</div><div class="sub" style="font-size:13px">${['','구경꾼은 성공/실패에 동전 1개 · 맞히면 은행에서 +1','구경꾼 베팅 1~2 → 1~3 → 1~5로 오름 · 진 쪽 동전을 이긴 쪽이 건 비율대로 나눔'][md]}</div><div class="top"><b style="color:var(--paper);font-size:15px">인원</b></div><div class="seg" id="np">${[3,4,5,6,7,8].map(k=>`<button class="${k==n?'on':''}" data-k="${k}">${k}명</button>`).join('')}</div>
  ${ps.slice(0,n).map((p,i)=>`<div class="pl"><input data-i="${i}" value="${esc(p.n)}" maxlength="6" aria-label="플레이어 ${i+1} 이름"><div class="seg"><button data-b="${i}" class="${p.bot?'':'on'}">사람</button><button data-b="${i}" class="${p.bot?'on':''}">봇</button></div></div>`).join('')}
  </div><button class="pri" id="go">게임 시작</button>
- <details class="panel"><summary style="font-weight:900">규칙 30초</summary><div class="sub"><b>한 판</b> 동전 10개. 주인이 보물을 숨기고, 모험가가 고르면, 주인이 남은 상자 중 미믹 하나를 열어 보인다. 모험가는 그대로/바꿈. 보물 +3, 미믹이면 주인에게 1.<br><b>구경꾼</b> 모험가가 성공할지 실패할지 몰래 건다(실물: 성공=왼손, 실패=오른손).<br><b>가족</b> 언제나 1개. 맞히면 +1, 틀리면 -1(은행).<br><b>어른</b> 처음 1/3은 1~2개, 다음 1/3은 1~3개, 마지막 1/3은 1~5개. 진 쪽 동전을 이긴 쪽이 건 비율대로 나눔. 안 나눠떨어지면: 1개 모자라면 은행이 채움, 1개 남으면 가장 많이 건 사람, 그 밖엔 잭팟(다음 판 이긴 쪽 몫에 더함). 모두 같은 쪽이면 무효.<br>동전 0개면 다음 판에 1개 받음. 모두 주인을 두 번씩 하면 끝, 동점이면 최후의 대결.</div></details>
+ <details class="panel"><summary style="font-weight:900">규칙 30초</summary><div class="sub"><b>한 판</b> 동전 5개. 주인이 보물을 숨기고, 모험가가 고르면, 주인이 남은 상자 중 미믹 하나를 열어 보인다. 모험가는 그대로/바꿈. 보물 +3, 미믹이면 주인에게 1.<br><b>구경꾼</b> 모험가가 성공할지 실패할지 몰래 건다(실물: 성공=왼손, 실패=오른손).<br><b>가족</b> 언제나 1개. 맞히면 +1, 틀리면 -1(은행).<br><b>어른</b> 처음 1/3은 1개, 다음 1/3은 1~2개, 마지막 1/3은 1~3개. 진 쪽 동전을 이긴 쪽이 건 비율대로 나눔. 안 나눠떨어지면: 1개 모자라면 은행이 채움, 1개 남으면 가장 많이 건 사람, 그 밖엔 잭팟(다음 판 이긴 쪽 몫에 더함). 모두 같은 쪽이면 무효.<br>동전 0개면 다음 판에 1개 받음. 모두 주인을 두 번씩 하면 끝, 동점이면 최후의 대결.</div></details>
  <small class="note">미믹 상자 보드게임 체험판</small>`;
  app.querySelectorAll('#md button').forEach(b=>b.onclick=()=>{md=+b.dataset.k;sfx.tap();draw()});app.querySelectorAll('#np button').forEach(b=>b.onclick=()=>{n=+b.dataset.k;sfx.tap();draw()});
  app.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=+b.dataset.b;ps[i].bot=b.textContent==='봇'?1:0;sfx.tap();draw()});
  app.querySelectorAll('input').forEach(t=>t.oninput=()=>{ps[+t.dataset.i].n=t.value.trim()||('P'+(+t.dataset.i+1))});
- $('#tut').onclick=()=>{sfx.tap();tut()};$('#solo').onclick=()=>{sfx.tap();solo()};$('#go').onclick=()=>{try{localStorage.setItem('mimic_names',JSON.stringify(ps));localStorage.setItem('mimic_mode',md)}catch(e){}start(md,ps.slice(0,n).map((p,i)=>({name:p.n||'P'+(i+1),bot:!!p.bot,coins:10,brain:p.bot?(BOTS.find(b=>b.n===p.n)||BOTS[i%3]).t:null})))}};
+ $('#tut').onclick=()=>{sfx.tap();tut()};$('#solo').onclick=()=>{sfx.tap();solo()};$('#go').onclick=()=>{try{localStorage.setItem('mimic_names',JSON.stringify(ps));localStorage.setItem('mimic_mode',md)}catch(e){}start(md,ps.slice(0,n).map((p,i)=>({name:p.n||'P'+(i+1),bot:!!p.bot,coins:5,brain:p.bot?(BOTS.find(b=>b.n===p.n)||BOTS[i%3]).t:null})))}};
  draw()}
 // ---------- game ----------
 function start(md,players){G={md,P:players,turn:0,total:players.length*2,jack:0,sd:null,stat:{sw:[0,0],st:[0,0]},log:[]};if(players.every(p=>p.bot))players[0].bot=false;round()}
@@ -178,7 +178,7 @@ function open(){const R=G.R,P=G.P,win=R.final===R.gold,sw=R.final!==R.pick;
   $('#rp').insertAdjacentHTML('beforeend',`<div class="res">${bt}${Object.entries(sum).filter(([,v])=>v).map(([i,v])=>`<div><span>${esc(P[i].name)}</span><span class="${v>0?'plus':'minus'}">${v>0?'+':''}${v}</span></div>`).join('')}</div><button class="pri" id="nx">${G.sd?'다음':G.turn+1>=G.total?'결과 보기':'다음 판'}</button>`);
   Object.keys(sum).forEach(i=>{const w=$('#w'+i);if(w){w.querySelector('.c').textContent=P[i].coins;w.classList.add('bite')}});
   $('#nx').onclick=one(()=>{sfx.tap();if(!G.sd)G.turn++;round()})},800)}
-function cap(){const th=G.total/3;return G.turn<th?2:G.turn<2*th?3:5}
+function cap(){const th=G.total/3;return G.turn<th?1:G.turn<2*th?2:3}
 function settle(win,add){const R=G.R,P=G.P;const bs=Object.entries(R.bets).map(([i,b])=>({i:+i,ok:(b.v==='gold')===win,n:b.n}));if(!bs.length)return;
  if(G.md===1){bs.forEach(b=>add(b.i,b.ok?1:-Math.min(1,P[b.i].coins),b.ok?'베팅 적중':'베팅 실패'));return}
  const W=bs.filter(b=>b.ok),L=bs.filter(b=>!b.ok);if(!W.length||!L.length){R.note='모두 같은 쪽 → 베팅 무효';return}
@@ -200,7 +200,7 @@ function showEnd(r){const P=r.map(i=>G.P[i]),s=G.stat;const pc=a=>a[0]?Math.roun
  <button class="pri" id="re">한 판 더</button>`;$('#re').onclick=setup}
 // ---------- tutorial (1 player) ----------
 function tut(){try{localStorage.setItem('mimic_tut','1')}catch(e){}
- let T={coins:10,step:0};const N=9;
+ let T={coins:5,step:0};const N=9;
  const scr=(title,coach,body,btns)=>{app.innerHTML=`<div class="top"><b style="color:var(--gold)">룰 배우기 ${Math.min(T.step+1,N)}/${N}</b><button class="sec" id="tskip" style="padding:6px 12px;font-size:13px;width:auto">건너뛰기</button></div>
  <h1 style="font-size:30px">${title}</h1><div class="panel"><div class="say" style="font-size:19px;line-height:1.45">${coach}</div></div>${body||''}<div class="row" id="tb">${(btns||[]).map((b,i)=>`<button class="${i?'sec':'pri'}" id="tb${i}">${b[0]}</button>`).join('')}</div>
  <div class="sub" style="text-align:center;font-size:13px">내 금화 ${T.coins}개</div>`;
@@ -219,7 +219,7 @@ function tut(){try{localStorage.setItem('mimic_tut','1')}catch(e){}
  ()=>scr('구경꾼 비밀 예측','모험가가 <em>성공</em>할까 <em>실패</em>할까?<br>성공=왼손, 실패=오른손에 동전을 쥐고 동시에 펼쳐요.','<div class="panel"><div class="say" style="font-size:17px">가족: 언제나 1개, 맞히면 +1<br><span style="font-family:inherit;font-size:15px;font-weight:400">어른: 판이 갈수록 더 많이 걸 수 있고, 진 쪽 동전을 이긴 쪽이 건 비율대로 나눠요. 혼자 맞히면 다 가져가요!</span></div></div>',[['다음',()=>go(8)]]),
  ()=>scr('준비 완료!','이제 규칙을 알아요.<br>봇이랑 한 판 해 보고, 친구들에게 알려 주세요.','',[['봇이랑 혼자 하기',solo],['메뉴로',setup]])];
  go(0)}
-function solo(){let md=1;try{md=+localStorage.getItem('mimic_mode')||1}catch(e){}start(md,[{name:'나',bot:false},{name:'고집이',bot:true},{name:'여우',bot:true},{name:'까치',bot:true}].map((p,i)=>({...p,coins:10,brain:p.bot?(BOTS.find(b=>b.n===p.name)||BOTS[i%3]).t:null})))}
+function solo(){let md=1;try{md=+localStorage.getItem('mimic_mode')||1}catch(e){}start(md,[{name:'나',bot:false},{name:'고집이',bot:true},{name:'여우',bot:true},{name:'까치',bot:true}].map((p,i)=>({...p,coins:5,brain:p.bot?(BOTS.find(b=>b.n===p.name)||BOTS[i%3]).t:null})))}
 
 (()=>{let f=0;try{f=!localStorage.getItem("mimic_tut")}catch(e){}f?tut():setup()})();
 }
